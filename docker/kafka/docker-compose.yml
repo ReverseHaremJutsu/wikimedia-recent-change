@@ -1,0 +1,98 @@
+services:
+  kafka-1:
+    image: confluentinc/cp-kafka:8.0.0
+    hostname: kafka-1-hostname
+    container_name: kafka-1-container-name
+    ports:
+      - 19092:9092
+    environment:
+      # KRaft settings
+      - KAFKA_NODE_ID=1
+      - KAFKA_PROCESS_ROLES=controller,broker
+      # - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=0@kafka-0:9093,1@kafka-1:9093,2@kafka-2:9093 12 SEP
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@kafka-1-hostname:9093,2@kafka-2-hostname:9093,3@kafka-3-hostname:9093
+      - CLUSTER_ID=abcdefghijklmnopqrstuv
+      # Listeners
+      - KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
+      # - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://:29092 12 Sep
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://localhost:19092
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER #related to KAFKA_CFG_LISTENERS for CONTROLLER input
+      - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT # #related to KAFKA_CFG_LISTENERS for PLAINTEXT input
+      # Clustering
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 # related to acks, MIN ISR & ACKS
+      # Additional
+      - KAFKA_NUM_PARTITIONS=3
+
+    volumes:
+      - kafka_1_data:/var/lib/kafka/data
+
+  kafka-2:
+    image: confluentinc/cp-kafka:8.0.0
+    hostname: kafka-2-hostname
+    container_name: kafka-2-container-name
+    ports:
+      - 29092:9092
+    environment:
+      # KRaft settings
+      - KAFKA_NODE_ID=2
+      - KAFKA_PROCESS_ROLES=controller,broker
+      # - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=0@kafka-0:9093,1@kafka-1:9093,2@kafka-2:9093 12 SEP
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@kafka-1-hostname:9093,2@kafka-2-hostname:9093,3@kafka-3-hostname:9093
+      - CLUSTER_ID=abcdefghijklmnopqrstuv
+      # Listeners
+      - KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
+      # - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://:39092 12 SEP
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://localhost:29092
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT
+      # Clustering
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
+      # Additional
+      - KAFKA_NUM_PARTITIONS=3
+
+    volumes:
+      - kafka_2_data:/var/lib/kafka/data
+
+  kafka-3:
+    image: confluentinc/cp-kafka:8.0.0
+    hostname: kafka-3-hostname
+    container_name: kafka-3-container-name
+    ports:
+      - 39092:9092
+    environment:
+      # KRaft settings
+      - KAFKA_NODE_ID=3
+      - KAFKA_PROCESS_ROLES=controller,broker
+      # - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=0@kafka-0:9093,1@kafka-1:9093,2@kafka-2:9093 12 SEP
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@kafka-1-hostname:9093,2@kafka-2-hostname:9093,3@kafka-3-hostname:9093
+      - CLUSTER_ID=abcdefghijklmnopqrstuv
+      # Listeners
+      - KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
+      # - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://:49092 12 Sep
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://localhost:39092
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT
+      # Clustering
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
+      # Additional
+      - KAFKA_NUM_PARTITIONS=3
+
+    volumes:
+      - kafka_3_data:/var/lib/kafka/data
+
+volumes:
+  kafka_1_data:
+    driver: local
+  kafka_2_data:
+    driver: local
+  kafka_3_data:
+    driver: local
